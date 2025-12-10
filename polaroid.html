@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>For You ❤️</title>
+
+<style>
+body {
+    margin: 0;
+    background: #ffdde6;
+    overflow: hidden;
+    font-family: sans-serif;
+}
+
+/* Background hearts */
+@keyframes lovebg {
+    0% { background-position: 0 0; }
+    100% { background-position: 1500px 1500px; }
+}
+body {
+    background-image: url('gambar3.jpg');
+    background-size: 250px;
+    animation: lovebg 25s linear infinite;
+}
+
+/* Polaroid effect */
+.polaroid {
+    width: 150px;
+    padding: 10px;
+    background: white;
+    box-shadow: 0px 4px 10px rgba(0,0,0,0.3);
+    position: absolute;
+    border-radius: 10px;
+    opacity: 0;
+    animation: float 5s ease-in-out infinite, polaroidEntry 1s ease forwards;
+}
+
+/* Floating animation */
+@keyframes float {
+    0% { transform: translateY(0px) rotate(-3deg); }
+    50% { transform: translateY(-30px) rotate(3deg); }
+    100% { transform: translateY(0px) rotate(-3deg); }
+}
+
+/* Entrance animation */
+@keyframes polaroidEntry {
+    0% { transform: translateY(-100px) scale(0.5) rotate(0deg); opacity: 0; }
+    100% { transform: translateY(0px) scale(1) rotate(0deg); opacity: 1; }
+}
+
+/* Floating "I love you" */
+.loveText {
+    position: absolute;
+    font-size: 20px;
+    font-weight: bold;
+    color: pink;
+    opacity: 0.7;
+    animation: floatText linear infinite;
+    pointer-events: none;
+}
+
+@keyframes floatText {
+    0% { transform: translateY(100vh) rotate(0deg); opacity: 0.5; }
+    50% { opacity: 1; }
+    100% { transform: translateY(-20vh) rotate(360deg); opacity: 0; }
+}
+
+/* Overlay untuk play button */
+#overlay {
+    position: fixed;
+    top:0;
+    left:0;
+    width: 100%;
+    height:100%;
+    background: rgba(0,0,0,0.7);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    color: white;
+    z-index: 1000;
+    text-align: center;
+    padding: 10px;
+    box-sizing: border-box;
+}
+
+#overlay h2 {
+    font-size: 2rem;
+    margin: 0 0 20px 0;
+}
+
+#overlay button {
+    padding: 12px 25px;
+    font-size: 18px;
+    border: none;
+    border-radius: 10px;
+    background-color: #ff6699;
+    color: white;
+    cursor: pointer;
+}
+
+/* Responsive overlay for phone */
+@media only screen and (max-width: 600px) {
+    #overlay h2 {
+        font-size: 1.5rem;
+    }
+
+    #overlay button {
+        padding: 10px 20px;
+        font-size: 16px;
+    }
+}
+
+/* Button Mix Match – Clean Cute */
+.goGame {
+    position: fixed;
+    bottom: 25px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 14px 22px;
+    background: #ff9ecb;
+    color: white;
+    border: none;
+    border-radius: 15px;
+    font-size: 18px;
+    box-shadow: 0px 5px 15px rgba(255, 140, 200, 0.4);
+    cursor: pointer;
+    transition: 0.25s;
+    z-index: 10;
+}
+
+.goGame:hover {
+    transform: translateX(-50%) scale(1.07);
+    background: #ff7eb6;
+}
+
+/* Phone adjust */
+@media(max-width:600px){
+    .goGame {
+        padding: 12px 20px;
+        font-size: 16px;
+        bottom: 20px;
+    }
+}
+</style>
+</head>
+<body>
+
+<!-- Audio -->
+<audio id="music" src="iloveyouthemost.mp3" loop></audio>
+
+<!-- Overlay -->
+<div id="overlay">
+    <h2>❤️ Special For You ❤️</h2>
+    <button onclick="playMusic()">Click Song</button>
+</div>
+
+<script>
+// Polaroid images
+const images = [
+  "gambar1.jpg", "gambar6.jpg", "gambar3.jpg",
+  "gambar4.jpg", "gambar5.jpg", "gambar7.jpg",
+  "gambar8.jpg", "gambar9.jpg", "gambar10.jpg",
+  "gambar11.jpg", "gambar12.jpg"
+];
+
+const positions = [];
+
+function isFarEnough(x, y, minDistance=160){
+    for(const pos of positions){
+        const dx = pos.x - x;
+        const dy = pos.y - y;
+        if(Math.sqrt(dx*dx + dy*dy) < minDistance) return false;
+    }
+    return true;
+}
+
+// Generate polaroid images
+for(let i=0;i<30;i++){
+    let x, y, attempts=0;
+    do {
+        x = Math.random()*70;
+        y = Math.random()*70;
+        attempts++;
+        if(attempts>50) break;
+    } while(!isFarEnough(x,y));
+    positions.push({x,y});
+
+    const img = document.createElement("img");
+    img.src = images[i % images.length];
+    img.className = "polaroid";
+    img.style.top = y + "vh";
+    img.style.left = x + "vw";
+    img.style.transform = `rotate(${(Math.random()*20)-10}deg)`;
+    img.style.animationDelay = (i*0.3) + "s";
+    document.body.appendChild(img);
+}
+
+// Floating I love you text
+for(let i=0;i<30;i++){
+    const text = document.createElement("div");
+    text.className = "loveText";
+    text.innerText = "I love you 💖";
+    text.style.left = Math.random()*90 + "vw";
+    text.style.fontSize = 12 + Math.random()*24 + "px";
+    text.style.animationDuration = (5+Math.random()*5) + "s";
+    document.body.appendChild(text);
+}
+
+// Function play music
+function playMusic(){
+    const audio = document.getElementById("music");
+    audio.play();
+    document.getElementById("overlay").style.display = "none";
+}
+
+// Go to game page
+function goGame(){
+    window.location.href = "mixmatch.html";
+}
+</script>
+
+<!-- Button to Game -->
+<button class="goGame" onclick="goGame()">Match Our Photos 💞</button>
+
+</body>
+</html>
